@@ -1,16 +1,12 @@
 package com.nextgamezada.games;
 
-import com.nextgamezada.pools.Pool;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.support.DataAccessUtils;
-import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.RowMapperResultSetExtractor;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -43,10 +39,21 @@ public class GameDaoImpl implements GameDAO{
         Map<String, Object> parametros = new HashMap<>();
         parametros.put(NAME, name);
 
-        String sql = "SELECT id, name, price FROM Games WHERE Games.name = :name";
+        String sql = """
+                SELECT id,
+                       name,
+                       "isFinished" AS is_finished,
+                       "isCoop" AS is_coop,
+                       genre,
+                       price,
+                       "onSale" AS on_sale,
+                       "maxPlayers" AS max_players
+                FROM Games
+                WHERE Games.name = :name
+                """;
 
         ArrayList<Game> gameList = (ArrayList<Game>) namedParameterJdbcTemplate.query(
-                sql, parametros, new RowMapperResultSetExtractor<>(new GameMapper()));
+                sql, parametros, new RowMapperResultSetExtractor<>(new GameRowMapper()));
 
         return DataAccessUtils.singleResult(gameList);
 
@@ -57,9 +64,19 @@ public class GameDaoImpl implements GameDAO{
     public List<Game> findAll() {
         Map<String, Object> parametros = new HashMap<>();
 
-        String sql = "SELECT id, name, price FROM Games";
+        String sql = """
+                SELECT id,
+                       name,
+                       "isFinished" AS is_finished,
+                       "isCoop" AS is_coop,
+                       genre,
+                       price,
+                       "onSale" AS on_sale,
+                       "maxPlayers" AS max_players
+                FROM Games
+                """;
 
-        return namedParameterJdbcTemplate.query(sql, parametros, new GameMapper());
+        return namedParameterJdbcTemplate.query(sql, parametros, new GameRowMapper());
     }
 
     public void createGame(String name, BigDecimal price, String genre) {
@@ -108,7 +125,7 @@ public class GameDaoImpl implements GameDAO{
                 genre = :genre,  
                 price = :price,  
                 "onSale" = :onSale,  
-                maxPlayers = :maxPlayers  
+                "maxPlayers" = :maxPlayers  
                 WHERE id = :id
                 """;
 
@@ -126,14 +143,4 @@ public class GameDaoImpl implements GameDAO{
         return (long) namedParameterJdbcTemplate.update(sql, parametros);
     }
 
-    private static final class GameMapper implements RowMapper<Game> {
-
-        public Game mapRow(ResultSet rs, int rowNum) throws SQLException {
-            Game game = new Game();
-            game.setId(rs.getLong("id"));
-            game.setName(rs.getString(NAME));
-            game.setPrice(rs.getString(PRICE));
-            return game;
-        }
-    }
 }
