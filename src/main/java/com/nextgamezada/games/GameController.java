@@ -1,5 +1,6 @@
 package com.nextgamezada.games;
 
+import com.nextgamezada.exception.NextGamezadaErrorBody;
 import com.nextgamezada.steamApp.SteamAppDetails;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -38,8 +39,9 @@ public class GameController {
             List<SteamAppDetails> steamAppDetailsList = gameService.searchGameInSteamLibrary(name);
 
             if(Objects.nonNull(steamAppDetailsList) && steamAppDetailsList.isEmpty()) {
-                return new ResponseEntity<>(new Error("Game with name" + name +
-                        " not found"), HttpStatus.NOT_FOUND);
+                return new ResponseEntity<>(new NextGamezadaErrorBody(
+                        "Game with name " + name + " not found", HttpStatus.NOT_FOUND.value()),
+                        HttpStatus.NOT_FOUND);
             }
 
             return new ResponseEntity<List<SteamAppDetails>>(steamAppDetailsList, HttpStatus.OK);
@@ -58,19 +60,21 @@ public class GameController {
         Long row = gameService.editGame(game);
         if(Objects.isNull(row)) {
             return new ResponseEntity(
-                    new Error("Could not edit game"), HttpStatus.BAD_REQUEST);
+                    new NextGamezadaErrorBody("Could not edit game", HttpStatus.BAD_REQUEST.value()),
+                    HttpStatus.BAD_REQUEST);
         }
         return new ResponseEntity(row, HttpStatus.OK);
     }
 
     @DeleteMapping(value = "game")
-    public ResponseEntity deleteGame(@RequestBody List<Long> ids) {
+    public ResponseEntity<?> deleteGame(@RequestBody List<Long> ids) {
         Long rows = gameService.deletePool(ids);
-        if(Objects.isNull(rows)) {
-            return new ResponseEntity(
-                    new Error("Could not delete pool(s)"), HttpStatus.NOT_FOUND);
+        if(Objects.isNull(rows) || rows == 0) {
+            return new ResponseEntity<>(
+                    new NextGamezadaErrorBody("Could not delete game(s)", HttpStatus.NOT_FOUND.value()),
+                    HttpStatus.NOT_FOUND);
         }
-        return new ResponseEntity(rows, HttpStatus.OK);
+        return new ResponseEntity<>(rows, HttpStatus.OK);
     }
 
 }

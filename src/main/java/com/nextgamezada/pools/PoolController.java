@@ -1,5 +1,6 @@
 package com.nextgamezada.pools;
 
+import com.nextgamezada.exception.NextGamezadaErrorBody;
 import com.nextgamezada.exception.PoolNotFoundException;
 import com.nextgamezada.games.Game;
 import com.nextgamezada.gamesInPool.GamesInPoolService;
@@ -38,7 +39,8 @@ public class PoolController {
 
         if(Objects.isNull(id)) {
             return new ResponseEntity<>(
-                    new Error("Could not create pool"), HttpStatus.BAD_REQUEST);
+                    new NextGamezadaErrorBody("Could not create pool", HttpStatus.BAD_REQUEST.value()),
+                    HttpStatus.BAD_REQUEST);
         }
         return new ResponseEntity<>(id, HttpStatus.CREATED);
     }
@@ -53,11 +55,12 @@ public class PoolController {
     }
 
     @DeleteMapping(value = "pool")
-    public ResponseEntity deletePool(@RequestBody List<Long> ids) {
+    public ResponseEntity<?> deletePool(@RequestBody List<Long> ids) {
         Long rows = poolService.deletePool(ids);
-        if(Objects.isNull(rows)) {
-            return new ResponseEntity(
-                    new Error("Could not delete pool(s)"), HttpStatus.NOT_FOUND);
+        if(Objects.isNull(rows) || rows == 0) {
+            return new ResponseEntity<>(
+                    new NextGamezadaErrorBody("Could not delete pool(s)", HttpStatus.NOT_FOUND.value()),
+                    HttpStatus.NOT_FOUND);
         }
         return new ResponseEntity<>(rows, HttpStatus.OK);
     }

@@ -1,7 +1,5 @@
 package com.nextgamezada.exception;
 
-import org.springframework.http.HttpStatus;
-
 public class NextGamezadaErrorBody {
 
     String message;
@@ -19,5 +17,9 @@ public class NextGamezadaErrorBody {
 
     public void setMessage(String message) {
         this.message = message;
+    }
+
+    public int getStatus() {
+        return status;
     }
 }

@@ -1,5 +1,6 @@
 package com.nextgamezada.gamesInPool;
 
+import com.nextgamezada.exception.NextGamezadaErrorBody;
 import com.nextgamezada.games.Game;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,11 +22,13 @@ public class GamesInPoolController {
 
     @GetMapping("/games/{poolId}")
     @ResponseBody
-    public ResponseEntity<List<Game>> getAllGamesByPoolId(@PathVariable("poolId") int poolId) {
+    public ResponseEntity<?> getAllGamesByPoolId(@PathVariable("poolId") int poolId) {
         try {
             List<Game> gameList = gamesInPoolService.findByPoolId(poolId);
             if (Objects.isNull(gameList)) {
-                return new ResponseEntity(new Error("Sorry, no such pool exists!"), HttpStatus.NOT_FOUND);
+                return new ResponseEntity<>(
+                        new NextGamezadaErrorBody("Sorry, no such pool exists!", HttpStatus.NOT_FOUND.value()),
+                        HttpStatus.NOT_FOUND);
             }
             return new ResponseEntity<>(gameList, HttpStatus.OK);
         } catch (Exception e) {
