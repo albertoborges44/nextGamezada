@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Objects;
 
@@ -33,7 +32,7 @@ public class GameController {
     }
 
     @GetMapping(value = "/game/{name}")
-    public ResponseEntity<?> getByName(@PathVariable("name") String name) throws URISyntaxException, IOException, InterruptedException {
+    public ResponseEntity<?> getByName(@PathVariable("name") String name) throws IOException, InterruptedException {
         Game game = gameService.findByName(name);
         if(Objects.isNull(game)) {
             List<SteamAppDetails> steamAppDetailsList = gameService.searchGameInSteamLibrary(name);
